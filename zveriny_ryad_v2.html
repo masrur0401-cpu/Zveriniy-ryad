@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1d3a">
+<title>Звериный Ряд — Империя Зверей</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Georgia,'Times New Roman',serif;background:#081228;color:#f4ead5;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:radial-gradient(120% 80% at 50% 0%,#16294d 0%,#0b1d3a 55%,#081228 100%);box-shadow:0 0 60px rgba(0,0,0,.6)}
+header{padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 4px}
+.brand{text-align:center;font-size:clamp(15px,4.2vw,20px);letter-spacing:.14em;text-transform:uppercase;font-weight:bold;background:linear-gradient(90deg,#b8860b,#f5d67b,#fff3c4,#b8860b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3.5s linear infinite}
+@keyframes shimmer{to{background-position:200% 0}}
+.stats{display:flex;gap:6px;margin-top:8px}
+.stat{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(160deg,#142a52,#0d1d3d);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:9px 4px;font-size:clamp(12px,3.3vw,15px);box-shadow:inset 0 1px 0 rgba(245,214,123,.18)}
+.stat b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.gold{border-color:#d4af37;box-shadow:0 0 12px rgba(212,175,55,.25),inset 0 1px 0 rgba(245,214,123,.18)}
+#chips{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0 2px;min-height:0}
+.chip{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid #d4af37;color:#f5d67b;background:rgba(212,175,55,.12);animation:glow 2s ease-in-out infinite;white-space:nowrap}
+@keyframes glow{50%{box-shadow:0 0 10px rgba(212,175,55,.5)}}
+#boardWrap{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 10px;min-height:0}
+#board{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;touch-action:none}
+.cell{aspect-ratio:1;border-radius:12px;background:linear-gradient(160deg,#152b53,#0d1c3a);border:1px solid rgba(212,175,55,.3);display:flex;align-items:center;justify-content:center;position:relative;font-size:clamp(18px,5.2vw,32px);cursor:pointer;transition:transform .12s,border-color .2s,box-shadow .2s}
+.cell .an{pointer-events:none}
+.cell .inc{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:clamp(8px,2vw,11px);color:#f5d67b;opacity:.9;pointer-events:none}
+.cell.sel{border-color:#f5d67b;box-shadow:0 0 16px rgba(245,214,123,.55);transform:scale(1.06)}
+.cell.lion{border-color:#ffd700;animation:lionpulse 1.6s ease-in-out infinite}
+@keyframes lionpulse{50%{box-shadow:0 0 18px rgba(255,215,0,.6);border-color:#fff2b0}}
+.cell.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.cell.ghost-over{border-color:#f5d67b;box-shadow:0 0 14px rgba(245,214,123,.7)}
+#bar{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.btn{border:none;border-radius:14px;padding:12px 6px;font-family:inherit;font-weight:bold;font-size:clamp(13px,3.6vw,16px);cursor:pointer;position:relative;transition:transform .1s,filter .2s;letter-spacing:.03em}
+.btn:active{transform:scale(.93)}
+.btn.goldb{background:linear-gradient(180deg,#f5d67b,#c9971f);color:#241a02;box-shadow:0 4px 14px rgba(212,175,55,.35),inset 0 1px 0 #fff3c4}
+.btn.darkb{background:linear-gradient(160deg,#1a3466,#10213f);color:#f4ead5;border:1px solid rgba(212,175,55,.5)}
+.btn.ghost{background:transparent;color:#f4ead5;border:1px solid rgba(244,234,213,.4)}
+.sub{display:block;font-size:11px;font-weight:normal;opacity:.85;margin-top:2px}
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;visibility:hidden;pointer-events:none}
+.sheet.on{visibility:visible;pointer-events:auto}
+.sheet .bg{position:absolute;inset:0;background:rgba(4,10,24,.72);opacity:0;transition:opacity .25s}
+.sheet.on .bg{opacity:1}
+.sheet .card{position:relative;width:100%;max-width:560px;max-height:82dvh;overflow-y:auto;background:linear-gradient(180deg,#132a52,#0b1a34);border:1px solid rgba(212,175,55,.5);border-bottom:none;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.25,1)}
+.sheet.on .card{transform:translateY(0)}
+.sheet h2{color:#f5d67b;text-transform:uppercase;letter-spacing:.12em;font-size:15px;text-align:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,.35)}
+.sheet .note{font-size:12px;color:#9db0d6;text-align:center;margin:4px 0 10px}
+.sh3{color:#f5d67b;font-size:13px;letter-spacing:.08em;margin:10px 0 8px;text-transform:uppercase}
+.aditem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(245,214,123,.06);border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:10px;margin-bottom:8px;transition:transform .1s;font-family:inherit;color:#f4ead5;cursor:pointer}
+.aditem:active{transform:scale(.97)}
+.aditem .ic{font-size:26px;pointer-events:none}
+.aditem .tx{flex:1;pointer-events:none}
+.aditem .t{display:block;font-weight:bold;color:#f5d67b;font-size:14px}
+.aditem .d{display:block;font-size:12px;opacity:.85}
+.aditem .inf{font-size:11px;color:#8fd3a8;border:1px solid rgba(143,211,168,.4);border-radius:10px;padding:2px 7px;pointer-events:none}
+.legend{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid rgba(212,175,55,.3);border-radius:12px;margin-bottom:6px;background:rgba(212,175,55,.07)}
+.mov{position:fixed;inset:0;z-index:60;background:rgba(4,10,24,.78);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s;padding:20px}
+.mov.on{opacity:1}
+.mcard{background:linear-gradient(180deg,#162c55,#0d1d3d);border:1px solid #d4af37;border-radius:18px;padding:18px;max-width:420px;width:100%;text-align:center;transform:scale(.85);transition:transform .25s;box-shadow:0 0 40px rgba(212,175,55,.25)}
+.mov.on .mcard{transform:scale(1)}
+.mt{font-size:18px;color:#f5d67b;font-weight:bold;margin-bottom:8px;letter-spacing:.05em}
+.md{font-size:14px;line-height:1.5;margin-bottom:14px}
+.mrow{display:flex;gap:10px}
+.mrow .btn{flex:1}
+.gl{color:#f5d67b}
+.pt{position:fixed;z-index:70;pointer-events:none;color:#f5d67b;font-size:13px;text-shadow:0 0 6px rgba(255,215,0,.8);animation:pt .7s ease-out forwards}
+@keyframes pt{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.ft{position:fixed;z-index:70;pointer-events:none;font-weight:bold;color:#ffe9a0;text-shadow:0 1px 4px #000;font-size:16px;animation:ft 1s ease-out forwards}
+@keyframes ft{to{transform:translateY(-46px);opacity:0}}
+#ghost{position:fixed;z-index:80;pointer-events:none;font-size:36px;transform:translate(-50%,-60%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));display:none}
+.adov{position:fixed;inset:0;z-index:90;background:rgba(3,8,20,.92);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s}
+.adov.on{opacity:1}
+.adcard{width:min(420px,92vw);border:1px solid #d4af37;border-radius:16px;padding:18px;text-align:center;background:#0d1d3d;box-shadow:0 0 50px rgba(212,175,55,.2)}
+.adtop{font-size:11px;letter-spacing:.3em;color:#8fa3c8;margin-bottom:10px}
+.admid{font-size:56px;animation:adp 1s ease-in-out infinite}
+@keyframes adp{50%{transform:scale(1.12)}}
+.adtxt{font-size:13px;color:#f4ead5;margin:10px 0 14px}
+.adbar{height:6px;border-radius:4px;background:#1a3466;overflow:hidden}
+.adbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8860b,#f5d67b);animation:adb 3s linear forwards}
+@keyframes adb{to{width:100%}}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:#162c55;border:1px solid #d4af37;color:#f4ead5;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:85;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">👑 Звериный Ряд</div>
+    <div class="stats">
+      <div class="stat"><span>💰</span><b id="hCoins">0</b></div>
+      <div class="stat"><span>⚡</span><b id="hInc">0/с</b></div>
+      <div class="stat gold"><span>🎟️</span><b id="hCoup">0</b></div>
+    </div>
+    <div id="chips"></div>
+  </header>
+  <div id="boardWrap"><div id="board"></div></div>
+  <div id="bar">
+    <button class="btn goldb" id="bFeed">🐾 Накормить<span class="sub" id="feedCost"></span></button>
+    <button class="btn darkb" id="bAds">📺 Реклама</button>
+    <button class="btn darkb" id="bZoo">🏛️ Зоопарк</button>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="ghost"></div>
+<script>
+'use strict';
+const A=[['Мышь','🐭',1],['Хомяк','🐹',3],['Кролик','🐰',7],['Кошка','🐱',16],['Собака','🐶',36],['Лиса','🦊',80],['Волк','🐺',175],['Кабан','🐗',380],['Олень','🦌',820],['Медведь','🐻',1750],['Зебра','🦓',3700],['Жираф','🦒',7800],['Носорог','🦏',16000],['Слон','🐘',33000],['Лев','🦁',70000]];
+const MAXLVL=15,LION_INC=70000,KEY='zr_save_v2';
+function byId(x){return document.getElementById(x)}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+let S=load()||null;
+if(!S||!S.cells||!S.cells.length){
+  S={coins:100,coupons:0,rows:6,spawnN:0,nid:0,legends:[],multCoupons:0,boost2:0,boost3:0,doub:0,tap2:0,offAmt:0,sel:-1,cells:[]};
+  for(let i=0;i<S.rows*6;i++)S.cells.push(null);
+  const c=Math.floor(S.cells.length/2);S.cells[c-1]={l:1};S.cells[c]={l:1};
+}
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function spawnCost(){return Math.round(50*Math.pow(1.06,S.spawnN))}
+function baseIncome(){let s=0;for(const c of S.cells)if(c)s+=A[c.l-1][2];s+=S.legends.length*LION_INC;return s}
+function mult(){let m=1+0.05*S.multCoupons;const t=Date.now();if(t<S.boost2)m*=2;if(t<S.boost3)m*=3;if(t<S.tap2)m*=2;return m}
+function income(){return baseIncome()*mult()}
+function fmt(n){n=Math.floor(n);if(n>=1e9)return(n/1e9).toFixed(2)+' млрд';if(n>=1e6)return(n/1e6).toFixed(2)+' млн';if(n>=1e4)return(n/1e3).toFixed(1)+' тыс';return n.toLocaleString('ru-RU')}
+let AC;function beep(f,d,v){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||520;o.type='triangle';g.gain.value=v||.12;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.08));o.stop(AC.currentTime+(d||.08))}catch(e){}}
+function vib(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+let toastT;function toast(msg){const t=byId('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function burst(i){const el=cellEls[i];if(!el)return;const r=el.getBoundingClientRect();for(let k=0;k<10;k++){const p=document.createElement('i');p.className='pt';p.textContent='✦';const ang=Math.random()*Math.PI*2,d=30+Math.random()*44;p.style.left=(r.left+r.width/2)+'px';p.style.top=(r.top+r.height/2)+'px';p.style.setProperty('--dx',Math.cos(ang)*d+'px');p.style.setProperty('--dy',(Math.sin(ang)*d-22)+'px');document.body.appendChild(p);setTimeout(()=>p.remove(),720)}}
+function floatAt(i,txt){const el=cellEls[i];if(!el)return;const r=el.getBoundingClientRect();const f=document.createElement('div');f.className='ft';f.textContent=txt;f.style.left=(r.left+r.width/2-20)+'px';f.style.top=(r.top-6)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1050)}
+function openModal(html){const ov=document.createElement('div');ov.className='mov';ov.innerHTML='<div class="mcard">'+html+'</div>';document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));return ov}
+function closeModal(ov){ov.classList.remove('on');setTimeout(()=>ov.remove(),260)}
+function makeSheet(title,note){const sh=document.createElement('div');sh.className='sheet';sh.innerHTML='<div class="bg"></div><div class="card"><h2>'+title+'</h2>'+(note?'<div class="note">'+note+'</div>':'')+'<div class="list"></div></div>';document.body.appendChild(sh);requestAnimationFrame(()=>sh.classList.add('on'));sh.querySelector('.bg').onclick=()=>closeSheet(sh);return sh}
+function closeSheet(sh){sh.classList.remove('on');setTimeout(()=>sh.remove(),300)}
+function showAd(cb){const ov=document.createElement('div');ov.className='adov';ov.innerHTML='<div class="adcard"><div class="adtop">Р Е К Л А М А</div><div class="admid">🎬</div><div class="adtxt">Здесь будет ваша реклама<br>(AdsGram / VK Рекламные блоки)</div><div class="adbar"><i></i></div></div>';document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));setTimeout(()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),300);cb()},3050)}
+let cellEls=[];
+function buildBoard(){const b=byId('board');b.innerHTML='';cellEls=[];for(let i=0;i<S.rows*6;i++){const d=document.createElement('div');d.className='cell';d.dataset.i=i;b.appendChild(d);cellEls.push(d)}paint()}
+function paint(){for(let i=0;i<cellEls.length;i++){const c=S.cells[i],el=cellEls[i];let cls='cell';if(c&&c.l===15)cls+=' lion';if(S.sel===i)cls+=' sel';el.className=cls;el.innerHTML=c?'<span class="an">'+A[c.l-1][1]+'</span><span class="inc">+'+fmt(A[c.l-1][2])+'</span>':''}}
+function updateHUD(){byId('hCoins').textContent=fmt(S.coins);byId('hCoup').textContent=S.coupons;byId('hInc').textContent=fmt(income())+'/с';byId('feedCost').textContent=fmt(spawnCost())+' 💰';const t=Date.now();let ch='';const chip=(lb,until)=>{const s=Math.round((until-t)/1000);if(s>0){let x;if(s>=3600)x=Math.floor(s/3600)+'ч '+(Math.floor(s%3600/60))+'м';else if(s>=60)x=Math.floor(s/60)+'м';else x=s+'с';ch+='<span class="chip">'+lb+' '+x+'</span>'}};chip('⚡ ×2',S.boost2);chip('🔥 ×3',S.boost3);chip('🐾 спавн ×2',S.doub);if(S.multCoupons)ch+='<span class="chip">✨ +'+(S.multCoupons*5)+'% навсегда</span>';byId('chips').innerHTML=ch}
+function spawn(free){const empt=[];for(let i=0;i<S.cells.length;i++)if(!S.cells[i])empt.push(i);if(!empt.length){toast('Загон полон — слейте зверей!');return}const cost=spawnCost();if(!free){if(S.coins<cost){toast('Не хватает монет: нужно '+fmt(cost));return}S.coins-=cost;S.spawnN++}const put=(arr)=>{const i=arr[Math.floor(Math.random()*arr.length)];S.cells[i]={l:Math.random()<0.3?2:1};paint();cellEls[i].classList.remove('pop');void cellEls[i].offsetWidth;cellEls[i].classList.add('pop')};put(empt);beep(500,.06);if(Date.now()<S.doub){const rest=empt.filter(x=>S.cells[x]===null);if(rest.length)put(rest)}updateHUD();save()}
+function expand(){if(S.rows>=8){toast('Максимум — 8 рядов');return}S.rows++;for(let k=0;k<6;k++)S.cells.push(null);buildBoard();toast('🚪 Загон расширен: '+S.rows+'×6')}
+const ADS=[
+ {ic:'🎁',t:'Бесплатная клетка',d:'Спавн зверя без монет',fn:()=>spawn(true)},
+ {ic:'⚡',t:'×2 доход',d:'На 4 часа',fn:()=>{S.boost2=Date.now()+14400e3}},
+ {ic:'🔥',t:'×3 доход',d:'На 30 минут',fn:()=>{S.boost3=Date.now()+1800e3}},
+ {ic:'🎟️',t:'+10 купонов',d:'Мгновенно',fn:()=>{S.coupons+=10}},
+ {ic:'🐾',t:'Двойной спавн',d:'2 зверя за цену одного · 15 минут',fn:()=>{S.doub=Date.now()+900e3}},
+ {ic:'👆',t:'Тап-буст ×2',d:'Удвоение дохода на 10 секунд',fn:()=>{S.tap2=Date.now()+10e3}},
+ {ic:'🚪',t:'Расширение загона',d:'+1 ряд (максимум 8×6)',fn:expand}
+];
+function openAds(){const sh=makeSheet('📺 Рекламные бонусы','Все бонусы — без лимитов и кулдаунов');ADS.forEach(a=>{const it=document.createElement('button');it.className='aditem';it.innerHTML='<span class="ic">'+a.ic+'</span><span class="tx"><span class="t">'+a.t+'</span><span class="d">'+a.d+'</span></span><span class="inf">∞</span>';it.onclick=()=>{closeSheet(sh);showAd(()=>{a.fn();updateHUD();save();toast('✅ Бонус получен: '+a.t)})};sh.querySelector('.list').appendChild(it)})}
+function openZoo(){const sh=makeSheet('🏛️ Зоопарк','Купонов: '+S.coupons+' 🎟️');const list=sh.querySelector('.list');const hall=document.createElement('div');let h='<div class="sh3">Зал Легенд — '+S.legends.length+' 👑</div>';if(S.legends.length){S.legends.forEach(l=>{h+='<div class="legend"><span style="font-size:24px">🦁</span><span><b>Лев №'+l.id+'</b><div style="font-size:12px;opacity:.8">приносит '+fmt(LION_INC)+'/сек</div></span></div>'})}else{h+='<div class="note">Продайте первого льва — он останется здесь и продолжит приносить доход</div>'}hall.innerHTML=h;list.appendChild(hall);const shop=document.createElement('button');shop.className='aditem';shop.innerHTML='<span class="ic">✨</span><span class="tx"><span class="t">+5% дохода навсегда</span><span class="d">Сейчас: +'+(S.multCoupons*5)+'% · Цена: 100 🎟️</span></span><span class="inf">VIP</span>';shop.onclick=()=>{if(S.coupons<100){toast('Не хватает купонов');return}S.coupons-=100;S.multCoupons++;updateHUD();save();closeSheet(sh);toast('✨ Постоянный множитель: +'+(S.multCoupons*5)+'%');setTimeout(openZoo,320)};list.appendChild(shop)}
+function sellLion(i){const ov=openModal('<div class="mt">Продать льва?</div><div class="md">Лев уйдёт в Зал Легенд и <b>продолжит приносить '+fmt(LION_INC)+'/сек</b>.<br>Награда: <b class="gl">50 купонов 🎟️</b></div><div class="mrow"><button class="btn ghost" id="mN">Оставить</button><button class="btn goldb" id="mY">Продать 👑</button></div>');byId('mN').onclick=()=>closeModal(ov);byId('mY').onclick=()=>{S.cells[i]=null;S.coupons+=50;S.nid++;S.legends.push({id:S.nid,ts:Date.now()});S.sel=-1;paint();updateHUD();closeModal(ov);burst(i);beep(880,.15,.18);vib(30);toast('👑 Лев в Зале Легенд! +50 купонов');save()}}
+function tryMergeOrMove(a,b){if(a===b){S.sel=-1;paint();return}const ca=S.cells[a];if(!ca){S.sel=-1;paint();return}const cb=S.cells[b];if(cb&&cb.l===ca.l&&ca.l<MAXLVL){S.cells[b]={l:ca.l+1};S.cells[a]=null;S.sel=-1;const bonus=Math.round(A[ca.l][2]*0.01);S.coins+=bonus;paint();cellEls[b].classList.remove('pop');void cellEls[b].offsetWidth;cellEls[b].classList.add('pop');burst(b);floatAt(b,'+'+fmt(bonus)+' 💰');beep(700);vib(20);if(ca.l+1===15)toast('👑 Появился лев! Тапните по нему, чтобы продать за купоны')}else if(!cb){S.cells[b]=ca;S.cells[a]=null;S.sel=-1;paint();beep(420,.05)}else{toast(cb.l===15?'Львы не сливаются — их продают 👑':'Разные звери не сливаются');S.sel=-1;paint()}updateHUD();save()}
+function handleTap(i){const c=S.cells[i];if(c&&c.l===15){sellLion(i);return}if(S.sel<0){if(c){S.sel=i;beep(600,.05)}paint();return}if(S.sel===i){S.sel=-1;paint();return}tryMergeOrMove(S.sel,i)}
+let drag=null;const board=byId('board');
+board.addEventListener('pointerdown',e=>{const cell=e.target.closest('.cell');if(!cell)return;e.preventDefault();drag={i:+cell.dataset.i,x:e.clientX,y:e.clientY,moved:false,ghost:null}});
+window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved){if(Math.hypot(dx,dy)>12&&S.cells[drag.i]){drag.moved=true;const g=byId('ghost');g.textContent=A[S.cells[drag.i].l-1][1];g.style.display='block';drag.ghost=g}else if(Math.hypot(dx,dy)>12){drag.moved=true;drag.dead=true}}if(drag.moved&&!drag.dead&&drag.ghost){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';const t=document.elementFromPoint(e.clientX,e.clientY);cellEls.forEach(el=>el.classList.remove('ghost-over'));if(t){const c=t.closest('.cell');if(c)cellEls[+c.dataset.i].classList.add('ghost-over')}}});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.ghost)d.ghost.style.display='none';cellEls.forEach(el=>el.classList.remove('ghost-over'));if(!d.moved){handleTap(d.i);return}if(d.dead)return;const t=document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest('.cell');if(c)tryMergeOrMove(d.i,+c.dataset.i);S.sel=-1;paint()});
+board.addEventListener('contextmenu',e=>e.preventDefault());
+byId('bFeed').onclick=()=>spawn(false);
+byId('bAds').onclick=openAds;
+byId('bZoo').onclick=openZoo;
+setInterval(()=>{const t=Date.now();if(t-S.last>=1000){S.coins+=income()*(t-S.last)/1000;S.last=t}updateHUD()},1000);
+setInterval(save,5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+(function offline(){const dt=Date.now()-(S.last||Date.now());if(dt>60000){const amt=Math.round(income()*Math.min(dt,7200000)/1000);if(amt>0){S.offAmt=amt;const ov=openModal('<div class="mt">С возвращением!</div><div class="md">Пока вас не было, звери накопили:<br><b class="gl" style="font-size:22px">💰 '+fmt(amt)+'</b></div><div class="mrow"><button class="btn ghost" id="mN">Забрать</button><button class="btn goldb" id="mY">×2 за рекламу 📺</button></div>');byId('mN').onclick=()=>{S.coins+=S.offAmt;S.offAmt=0;closeModal(ov);updateHUD();save()};byId('mY').onclick=()=>{const amt2=S.offAmt;S.offAmt=0;closeModal(ov);showAd(()=>{S.coins+=amt2*2;updateHUD();save();toast('💰 Удвоенный офлайн-доход получен')})}}}})();
+buildBoard();updateHUD();save();
+</script>
+</body>
+</html>
